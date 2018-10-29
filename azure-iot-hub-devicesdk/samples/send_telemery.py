@@ -5,13 +5,13 @@
 import os
 import logging
 from azure.iot.hub.devicesdk.device_client import DeviceClient
-from azure.iot.hub.devicesdk.transport.transport_config import TransportProtocol, TransportConfig
+from azure.iot.hub.devicesdk.auth.authentication_provider_factory import from_connection_string
 
 logging.basicConfig(level=logging.INFO)
 
 conn_str = os.getenv("IOTHUB_DEVICE_CONNECTION_STRING")
-transport_config = TransportConfig(TransportProtocol.MQTT)
-simpleDevice = DeviceClient.create_from_connection_string(conn_str, transport_config)
+auth_provider = from_connection_string(conn_str)
+simpleDevice = DeviceClient.from_authentication_provider(auth_provider, "mqtt")
 
 
 def connection_state_callback(status):
