@@ -10,8 +10,8 @@ import six.moves.urllib as urllib
 import six.moves.queue as queue
 from .mqtt_provider import MQTTProvider
 from transitions import Machine
-from azure.iot.device.iothub.transport.abstract_transport import AbstractTransport
-from azure.iot.device.iothub.transport import constant
+from azure.iot.device.common.transport.abstract_transport import AbstractTransport
+from azure.iot.device.common.transport import constant
 from azure.iot.device.iothub.models import Message
 
 
