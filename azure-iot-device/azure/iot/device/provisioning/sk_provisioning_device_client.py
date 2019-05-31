@@ -8,13 +8,14 @@ This module contains one of the implementations of the Provisioning Device Clien
 """
 import logging
 from threading import Event
-from .provisioning_device_client import ProvisioningDeviceClient
+from .abstract_provisioning_device_client import AbstractProvisioningDeviceClient
+from .abstract_provisioning_device_client import log_on_register_complete
 from .internal.polling_machine import PollingMachine
 
 logger = logging.getLogger(__name__)
 
 
-class SymmetricKeyProvisioningDeviceClient(ProvisioningDeviceClient):
+class SymmetricKeyProvisioningDeviceClient(AbstractProvisioningDeviceClient):
     """
     Client which can be used to run the registration of a device with provisioning service
     using Symmetric Key authentication.
@@ -22,7 +23,9 @@ class SymmetricKeyProvisioningDeviceClient(ProvisioningDeviceClient):
 
     def __init__(self, provisioning_pipeline):
         """
-        Initializer for the Symmetric Key Registration Client
+        Initializer for the Symmetric Key Provisioning Client.
+        NOTE : This initializer should not be called directly.
+        Instead, the class method `create_from_security_client` should be used to create a client object.
         :param provisioning_pipeline: The protocol pipeline for provisioning. As of now this only supports MQTT.
         """
         super(SymmetricKeyProvisioningDeviceClient, self).__init__(provisioning_pipeline)
@@ -40,16 +43,7 @@ class SymmetricKeyProvisioningDeviceClient(ProvisioningDeviceClient):
         register_complete = Event()
 
         def on_register_complete(result=None, error=None):
-            # This could be a failed/successful registration result from the HUB
-            # or a error from polling machine. Response should be given appropriately
-            if result is not None:
-                if result.status == "assigned":
-                    logger.info("Successfully registered with Hub")
-                else:  # There be other statuses
-                    logger.error("Failed registering with Hub")
-            if error is not None:  # This can only happen when the polling machine runs into error
-                logger.info(error)
-
+            log_on_register_complete(result, error)
             register_complete.set()
 
         self._polling_machine.register(callback=on_register_complete)
